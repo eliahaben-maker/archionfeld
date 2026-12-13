@@ -3,103 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ארכיונפלד</title>
+<title>גרינפלד ויז'ן</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&display=swap">
+<link rel="preload" as="image" href="tv.jpg">
 <style>
-/* Layout: one column. Masthead, the screen (16:9 or 9:16 by video), the big red button, what is playing. */
+/* Layout: masthead, the TV photo with the YouTube player inside its screen, the big red button, what is playing.
+   Screen and console positions are percentages of tv.jpg (1344x768), the same ones the canvas design uses. */
 :root {
-  --bg: #e7e9ec;
-  --ink: #15181d;
-  --muted: #5d636d;
-  --line: #c9cdd3;
-  --rec: #d93a22;
+  --bg: #120a06;
+  --ink: #f6ead0;
+  --muted: #c9b48f;
+  --amber: #f7b552;
+  --amber-hi: #ffd58a;
+  --ice: #cdebf5;
+  --rec: #e0451f;
   --rec-ink: #ffffff;
-  --screen: #0d0f12;
   --font: "Alef", "Arial Hebrew", "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #101317; --ink: #eceef1; --muted: #9aa1ab; --line: #2c323b;
-    --rec: #ff5233; --rec-ink: #1a0703; --screen: #000000; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #101317; --ink: #eceef1; --muted: #9aa1ab; --line: #2c323b;
-  --rec: #ff5233; --rec-ink: #1a0703; --screen: #000000; color-scheme: dark;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 64px;
+  background: radial-gradient(ellipse at 50% 35%, #2a170c 0%, var(--bg) 70%) fixed, var(--bg);
+  color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5;
+  min-height: 100svh; padding-block: 22px 48px; overflow-x: hidden;
 }
-.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-h1 { font-weight: 700; font-size: clamp(46px, 9vw, 88px); line-height: .9; margin: 0; }
-h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--rec); vertical-align: .6em; margin-inline-start: .12em; }
+header { max-width: 1240px; margin: 0 auto 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+h1 { font-weight: 700; font-size: clamp(38px, 6.4vw, 72px); line-height: .95; margin: 0; color: var(--amber-hi);
+  text-shadow: 0 0 18px rgba(247,181,82,.35); }
+h1 .on-air { display: inline-block; width: .18em; height: .18em; border-radius: 50%; background: var(--rec); vertical-align: .55em;
+  margin-inline-start: .14em; box-shadow: 0 0 .25em var(--rec); }
 .stats { font-size: 15px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .stats b { color: var(--ink); font-weight: 700; }
 
-.stage { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.screen {
-  position: relative; background: var(--screen); border-radius: 14px; overflow: hidden;
-  width: 100%; aspect-ratio: 16 / 9; max-width: 100%;
-  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(0,0,0,.55);
-  transition: width .35s ease, aspect-ratio .35s ease;
+/* the photo: as big as the window allows; on phones it is cropped at the sides so the TV fills the width */
+.room { --iw: min(100vw - 32px, (100svh - 250px) * 1.75, 1400px); width: 100%; overflow: hidden;
+  direction: ltr; display: flex; justify-content: center; }
+.tv {
+  position: relative; flex: none; width: var(--iw); min-width: 560px; aspect-ratio: 1344 / 768;
+  container-type: inline-size; direction: rtl;
 }
-.screen.vertical { aspect-ratio: 9 / 16; width: min(100%, calc(72vh * 9 / 16)); }
-.screen iframe, .screen #player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.idle {
-  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
-  color: #c9ced6; font-size: 16px;
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px);
+.tv > img.photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
 }
-.idle span { display: block; font-weight: 700; font-size: clamp(24px, 4vw, 36px); color: #ffffff; margin-bottom: 6px; }
+@media (max-width: 700px) {
+  .room { --iw: 172vw; }
+  .tv { min-width: 0; }
+}
 
+.screen {
+  position: absolute; left: 27.16%; top: 7.81%; width: 44.64%; height: 58.59%;
+  border-radius: 7% / 9%; overflow: hidden; background: #050403;
+  box-shadow: inset 0 0 2.2cqw 0.6cqw rgba(0,0,0,.9);
+}
+.screen #player, .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.screen::after { /* scan lines and glass, over the video, never in the way of clicks */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+}
+.idle {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.1cqw; text-align: center; padding: 3cqw; color: var(--amber); text-shadow: 0 0 .6cqw rgba(247,181,82,.55);
+  background: radial-gradient(ellipse at 50% 45%, #2e1e0e 0%, #050403 85%);
+  animation: flick 7s infinite;
+}
+.idle .brand { font-weight: 700; font-size: 4.6cqw; line-height: 1.05; color: var(--amber-hi); }
+.idle .hint { font-size: 1.7cqw; letter-spacing: .12em; }
+.idle .cursor { font-size: 1.4cqw; color: #c99a3e; animation: blink 1.1s steps(1) infinite; }
+@keyframes flick { 0%,48%,52%,100% { opacity: 1 } 50% { opacity: .88 } }
+@keyframes blink { 0% { opacity: 1 } 50% { opacity: 0 } }
+
+/* the console under the screen */
+.hot {
+  position: absolute; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: box-shadow .3s ease, background .3s ease;
+}
+.hot:hover, .hot:focus-visible { background: rgba(205,235,245,.12); box-shadow: 0 0 1.4cqw .3cqw rgba(205,235,245,.65); outline: none; }
+.hot:active { transform: translate(-50%, -50%) scale(.94); }
+.knob   { left: 39.21%; top: 77.73%; width: 4.76%; aspect-ratio: 1; border-radius: 50%; }
+.switch { left: 49.48%; top: 77.73%; width: 4.32%; height: 11.46%; border-radius: .35cqw; }
+.redbtn { left: 60.86%; top: 77.73%; width: 4.91%; aspect-ratio: 1; border-radius: 50%; }
+.lamp {
+  position: absolute; left: 52.60%; top: 75.26%; width: .76%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  pointer-events: none; background: radial-gradient(circle, #fff6d6 0%, #ffc266 45%, #f08a2c 100%);
+  box-shadow: 0 0 .9cqw .3cqw rgba(255,190,90,.85); opacity: 0; transition: opacity .45s ease;
+}
+.lamp.on { opacity: 1; }
+
+.under { max-width: 980px; margin: 6px auto 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .give {
   font-family: var(--font); font-weight: 700; font-size: clamp(21px, 4.2vw, 30px); line-height: 1.2;
   max-width: 100%; text-wrap: balance;
   background: var(--rec); color: var(--rec-ink); border: 0; border-radius: 999px;
   padding: 18px 40px 20px; cursor: pointer;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--rec) 55%, #000), 0 14px 28px -12px var(--rec);
+  box-shadow: 0 6px 0 #7d230d, 0 14px 30px -12px var(--rec);
   transition: transform .08s ease, box-shadow .08s ease;
 }
 .give:hover { transform: translateY(-1px); }
-.give:active { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--rec) 55%, #000); }
-.give:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.give:active { transform: translateY(5px); box-shadow: 0 1px 0 #7d230d; }
+.give:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
 
 .now { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; min-height: 52px; }
 .now .t { font-weight: 700; font-size: 19px; text-wrap: balance; min-width: 0; }
 .now .meta { grid-column: 1; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.now a { grid-column: 2; grid-row: 1 / span 2; color: var(--ink); font-size: 15px; white-space: nowrap; }
+.now a { grid-column: 2; grid-row: 1 / span 2; color: var(--ice); font-size: 15px; white-space: nowrap; }
+.now a:hover { color: var(--amber-hi); }
 
 @media (max-width: 560px) {
   .give { border-radius: 28px; padding: 16px 24px 18px; }
   .now { grid-template-columns: 1fr; }
   .now a { grid-column: 1; grid-row: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .screen, .give { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .idle, .idle .cursor { animation: none; } .give, .hot, .lamp { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>ארכיונפלד<span class="rec-dot" aria-hidden="true"></span></h1>
-    <div class="stats" id="stats"></div>
-  </header>
+<header class="pad">
+  <h1>גרינפלד ויז'ן<span class="on-air" aria-hidden="true"></span></h1>
+  <div class="stats" id="stats"></div>
+</header>
 
-  <section class="stage">
-    <div class="screen" id="screen">
-      <div id="player"></div>
-      <div class="idle" id="idle"><div><span>הקלטות מהארכיון</span>לחצו על הכפתור כדי להתחיל</div></div>
+<main>
+  <div class="room">
+    <div class="tv">
+      <img class="photo" src="tv.jpg" alt="טלוויזיה כתומה משנות השישים על שולחן שיש ירוק, בחדר בסגנון עידן החלל" width="1344" height="768">
+      <div class="screen" id="screen" role="region" aria-label="המסך">
+        <div id="player"></div>
+        <div class="idle" id="idle">
+          <div class="brand">גרינפלד ויז'ן</div>
+          <div class="hint">הקלטות מהארכיון · לחצו על הכפתור האדום</div>
+          <div class="cursor" aria-hidden="true">▮</div>
+        </div>
+      </div>
+      <div class="lamp" id="lamp" aria-hidden="true"></div>
+      <button type="button" class="hot knob" id="knob" aria-label="דפדוף: סרטון אקראי אחר"></button>
+      <button type="button" class="hot switch" id="switch" aria-label="עצירה והמשך"></button>
+      <button type="button" class="hot redbtn" id="red" aria-label="כניסה: סרטון אקראי"></button>
     </div>
+  </div>
+
+  <section class="under pad">
     <button class="give" id="give" type="button">תן לי עוד מהגרינפלד המתוק מתוק הזה</button>
     <div class="now" id="now" hidden>
       <div class="t" id="nowTitle"></div>
@@ -107,7 +159,7 @@ h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 5
       <a id="nowLink" href="#" target="_blank" rel="noopener">פתח ביוטיוב ↗</a>
     </div>
   </section>
-</div>
+</main>
 
 <script src="videos.js"></script>
 <script>
@@ -133,7 +185,7 @@ h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 5
     return bag.pop();
   }
 
-  // YouTube player
+  // YouTube player, inside the TV screen
   let player = null, ready = false, pending = null;
   window.onYouTubeIframeAPIReady = function () { ready = true; if (pending) { const p = pending; pending = null; play(p); } };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
@@ -141,7 +193,6 @@ h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 5
   function play(id) {
     if (!ready) { pending = id; return; }
     const v = byId.get(id); current = id; bag = bag.filter(x => x !== id);
-    $('screen').classList.toggle('vertical', !!v.v);
     $('idle').hidden = true;
     $('now').hidden = false;
     $('nowTitle').textContent = v.t;
@@ -153,7 +204,11 @@ h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 5
         playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: e => e.target.playVideo(),
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) play(nextRandom()); if (e.data === YT.PlayerState.PLAYING) failures = 0; },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.ENDED) play(nextRandom());
+            if (e.data === YT.PlayerState.PLAYING) failures = 0;
+            $('lamp').classList.toggle('on', e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+          },
           onError: () => { bad.add(current); if (++failures < 5) play(nextRandom()); }
         }
       });
@@ -162,7 +217,14 @@ h1 .rec-dot { display: inline-block; width: .2em; height: .2em; border-radius: 5
     }
   }
 
-  $('give').addEventListener('click', () => play(nextRandom()));
+  const another = () => play(nextRandom());
+  $('give').addEventListener('click', another);
+  $('red').addEventListener('click', another);
+  $('knob').addEventListener('click', another);
+  $('switch').addEventListener('click', () => {
+    if (!player || !player.getPlayerState) return another();
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo();
+  });
 })();
 </script>
 </body>
