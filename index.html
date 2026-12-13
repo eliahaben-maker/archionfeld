@@ -7,10 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&display=swap">
-<link rel="preload" as="image" href="tv.jpg">
+<link rel="preload" as="image" href="tv-frame.jpg">
 <style>
-/* Layout: masthead, the TV photo with the YouTube player inside its screen, the big red button, what is playing.
-   Screen and console positions are percentages of tv.jpg (1344x768), the same ones the canvas design uses. */
+/* Layout: a slim masthead, the TV as big as the window allows (the YouTube player in its glass),
+   then one big red button with "עבור ללופים" beside it, then what is playing.
+   tv-frame.jpg is the orange TV cut out of tv.jpg (725x528, from x 305 y 22); the glass positions are % of it. */
 :root {
   --bg: #120a06;
   --ink: #f6ead0;
@@ -19,7 +20,6 @@
   --amber-hi: #ffd58a;
   --ice: #cdebf5;
   --rec: #e0451f;
-  --rec-ink: #ffffff;
   --font: "Alef", "Arial Hebrew", "Segoe UI", sans-serif;
   color-scheme: dark;
 }
@@ -27,138 +27,110 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  background: radial-gradient(ellipse at 50% 35%, #2a170c 0%, var(--bg) 70%) fixed, var(--bg);
+  background: radial-gradient(ellipse at 50% 40%, #2a170c 0%, var(--bg) 70%) fixed, var(--bg);
   color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5;
-  min-height: 100svh; padding-block: 22px 48px; overflow-x: hidden;
+  min-height: 100svh; padding-block: 14px 40px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px));
 }
-.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-header { max-width: 1240px; margin: 0 auto 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
-h1 { font-weight: 700; font-size: clamp(38px, 6.4vw, 72px); line-height: .95; margin: 0; color: var(--amber-hi);
-  text-shadow: 0 0 18px rgba(247,181,82,.35); }
-h1 .on-air { display: inline-block; width: .18em; height: .18em; border-radius: 50%; background: var(--rec); vertical-align: .55em;
+header { max-width: 1300px; margin: 0 auto 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; }
+h1 { font-weight: 700; font-size: clamp(28px, 4vw, 44px); line-height: 1; margin: 0; color: var(--amber-hi);
+  text-shadow: 0 0 16px rgba(247,181,82,.35); }
+h1 .on-air { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--rec); vertical-align: .5em;
   margin-inline-start: .14em; box-shadow: 0 0 .25em var(--rec); }
-.stats { font-size: 15px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.stats { font-size: 14px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .stats b { color: var(--ink); font-weight: 700; }
 
-/* the photo: as big as the window allows; on phones it is cropped at the sides so the TV fills the width */
-.room { --iw: min(100vw - 32px, (100svh - 250px) * 1.75, 1400px); width: 100%; overflow: hidden;
-  direction: ltr; display: flex; justify-content: center; }
+/* the TV: fills the width, or the height minus the masthead and the buttons, whichever comes first */
 .tv {
-  position: relative; flex: none; width: var(--iw); min-width: 560px; aspect-ratio: 1344 / 768;
-  container-type: inline-size; direction: rtl;
+  position: relative; margin: 0 auto; aspect-ratio: 725 / 528;
+  width: min(100%, (100svh - 215px) * 725 / 528, 1300px); min-width: min(100%, 320px);
+  container-type: inline-size;
+  clip-path: inset(1% 1% 1.8% 1.1% round 4% 4% 6% 6% / 5.5% 5.5% 8% 8%); /* only the bezel, none of the room behind it */
 }
-.tv > img.photo {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-@media (max-width: 700px) {
-  .room { --iw: 172vw; }
-  .tv { min-width: 0; }
-}
-
+.tv > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 .screen {
-  position: absolute; left: 27.16%; top: 7.81%; width: 44.64%; height: 58.59%;
-  border-radius: 7% / 9%; overflow: hidden; background: #050403;
-  box-shadow: inset 0 0 2.2cqw 0.6cqw rgba(0,0,0,.9);
+  position: absolute; left: 6.21%; top: 6.63%; width: 87.59%; height: 86.17%;
+  border-radius: 8% / 11%; overflow: hidden; background: #050403;
+  box-shadow: inset 0 0 2cqw .5cqw rgba(0,0,0,.9);
 }
 .screen #player, .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.screen::after { /* scan lines and glass, over the video, never in the way of clicks */
+.screen::after { /* scan lines and glass over the video; clicks pass through */
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
   background:
-    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%),
-    repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.4) 100%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
 }
 .idle {
   position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1.1cqw; text-align: center; padding: 3cqw; color: var(--amber); text-shadow: 0 0 .6cqw rgba(247,181,82,.55);
+  gap: 1.4cqw; text-align: center; padding: 4cqw; color: var(--amber); text-shadow: 0 0 .7cqw rgba(247,181,82,.55);
   background: radial-gradient(ellipse at 50% 45%, #2e1e0e 0%, #050403 85%);
   animation: flick 7s infinite;
 }
-.idle .brand { font-weight: 700; font-size: 4.6cqw; line-height: 1.05; color: var(--amber-hi); }
-.idle .hint { font-size: 1.7cqw; letter-spacing: .12em; }
-.idle .cursor { font-size: 1.4cqw; color: #c99a3e; animation: blink 1.1s steps(1) infinite; }
+.idle .brand { font-weight: 700; font-size: 8cqw; line-height: 1.05; color: var(--amber-hi); }
+.idle .hint { font-size: 2.6cqw; letter-spacing: .12em; }
+.idle .cursor { font-size: 2.2cqw; color: #c99a3e; animation: blink 1.1s steps(1) infinite; }
 @keyframes flick { 0%,48%,52%,100% { opacity: 1 } 50% { opacity: .88 } }
 @keyframes blink { 0% { opacity: 1 } 50% { opacity: 0 } }
 
-/* the console under the screen */
-.hot {
-  position: absolute; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; cursor: pointer;
-  transition: box-shadow .3s ease, background .3s ease;
-}
-.hot:hover, .hot:focus-visible { background: rgba(205,235,245,.12); box-shadow: 0 0 1.4cqw .3cqw rgba(205,235,245,.65); outline: none; }
-.hot:active { transform: translate(-50%, -50%) scale(.94); }
-.knob   { left: 39.21%; top: 77.73%; width: 4.76%; aspect-ratio: 1; border-radius: 50%; }
-.switch { left: 49.48%; top: 77.73%; width: 4.32%; height: 11.46%; border-radius: .35cqw; }
-.redbtn { left: 60.86%; top: 77.73%; width: 4.91%; aspect-ratio: 1; border-radius: 50%; }
-.lamp {
-  position: absolute; left: 52.60%; top: 75.26%; width: .76%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  pointer-events: none; background: radial-gradient(circle, #fff6d6 0%, #ffc266 45%, #f08a2c 100%);
-  box-shadow: 0 0 .9cqw .3cqw rgba(255,190,90,.85); opacity: 0; transition: opacity .45s ease;
-}
-.lamp.on { opacity: 1; }
-
-.under { max-width: 980px; margin: 6px auto 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.give {
-  font-family: var(--font); font-weight: 700; font-size: clamp(21px, 4.2vw, 30px); line-height: 1.2;
-  max-width: 100%; text-wrap: balance;
-  background: var(--rec); color: var(--rec-ink); border: 0; border-radius: 999px;
-  padding: 18px 40px 20px; cursor: pointer;
-  box-shadow: 0 6px 0 #7d230d, 0 14px 30px -12px var(--rec);
+/* the controls: one big red button, "עבור ללופים" beside it */
+.controls { margin: 18px auto 0; display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.red {
+  width: 92px; height: 92px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none;
+  background: radial-gradient(circle at 36% 30%, #ff9a7a 0%, #f2582f 28%, #c9300f 70%, #8e1d06 100%);
+  box-shadow: 0 0 0 7px #2b1a10, 0 0 0 9px #6b4a2e, 0 7px 0 9px #160c06, 0 16px 34px 6px rgba(224,69,31,.35);
   transition: transform .08s ease, box-shadow .08s ease;
 }
-.give:hover { transform: translateY(-1px); }
-.give:active { transform: translateY(5px); box-shadow: 0 1px 0 #7d230d; }
-.give:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
-
-.now { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; min-height: 52px; }
-.now .t { font-weight: 700; font-size: 19px; text-wrap: balance; min-width: 0; }
-.now .meta { grid-column: 1; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.now a { grid-column: 2; grid-row: 1 / span 2; color: var(--ice); font-size: 15px; white-space: nowrap; }
-.now a:hover { color: var(--amber-hi); }
-
-@media (max-width: 560px) {
-  .give { border-radius: 28px; padding: 16px 24px 18px; }
-  .now { grid-template-columns: 1fr; }
-  .now a { grid-column: 1; grid-row: auto; }
+.red:hover { filter: brightness(1.08); }
+.red:active { transform: translateY(5px); box-shadow: 0 0 0 7px #2b1a10, 0 0 0 9px #6b4a2e, 0 2px 0 9px #160c06, 0 8px 20px 4px rgba(224,69,31,.3); }
+.red:focus-visible, .loops:focus-visible { outline: 3px solid var(--ice); outline-offset: 12px; }
+.loops {
+  font-family: var(--font); font-weight: 700; font-size: 18px; line-height: 1.2;
+  min-height: 48px; padding: 10px 24px 12px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--amber-hi); border: 2px solid rgba(247,181,82,.6);
+  transition: background .2s ease, color .2s ease;
 }
-@media (prefers-reduced-motion: reduce) { .idle, .idle .cursor { animation: none; } .give, .hot, .lamp { transition: none; } }
+.loops:hover { background: rgba(247,181,82,.12); }
+.loops[aria-pressed="true"] { background: var(--amber); color: #1a0d05; border-color: var(--amber); }
+.loops:focus-visible { outline-offset: 4px; }
+
+.now { max-width: 900px; margin: 18px auto 0; text-align: center; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.now .t { font-weight: 700; font-size: 18px; text-wrap: balance; }
+.now .meta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now .meta a { color: var(--ice); }
+.now .meta a:hover { color: var(--amber-hi); }
+
+@media (prefers-reduced-motion: reduce) { .idle, .idle .cursor { animation: none; } .red, .loops { transition: none; } }
 </style>
 </head>
 <body>
-<header class="pad">
+<header>
   <h1>גרינפלד ויז'ן<span class="on-air" aria-hidden="true"></span></h1>
   <div class="stats" id="stats"></div>
 </header>
 
 <main>
-  <div class="room">
-    <div class="tv">
-      <img class="photo" src="tv.jpg" alt="טלוויזיה כתומה משנות השישים על שולחן שיש ירוק, בחדר בסגנון עידן החלל" width="1344" height="768">
-      <div class="screen" id="screen" role="region" aria-label="המסך">
-        <div id="player"></div>
-        <div class="idle" id="idle">
-          <div class="brand">גרינפלד ויז'ן</div>
-          <div class="hint">הקלטות מהארכיון · לחצו על הכפתור האדום</div>
-          <div class="cursor" aria-hidden="true">▮</div>
-        </div>
+  <div class="tv">
+    <img src="tv-frame.jpg" alt="" width="725" height="528">
+    <div class="screen" role="region" aria-label="המסך">
+      <div id="player"></div>
+      <div class="idle" id="idle">
+        <div class="brand">גרינפלד ויז'ן</div>
+        <div class="hint">הקלטות מהארכיון · לחצו על הכפתור האדום</div>
+        <div class="cursor" aria-hidden="true">▮</div>
       </div>
-      <div class="lamp" id="lamp" aria-hidden="true"></div>
-      <button type="button" class="hot knob" id="knob" aria-label="דפדוף: סרטון אקראי אחר"></button>
-      <button type="button" class="hot switch" id="switch" aria-label="עצירה והמשך"></button>
-      <button type="button" class="hot redbtn" id="red" aria-label="כניסה: סרטון אקראי"></button>
     </div>
   </div>
 
-  <section class="under pad">
-    <button class="give" id="give" type="button">תן לי עוד מהגרינפלד המתוק מתוק הזה</button>
-    <div class="now" id="now" hidden>
-      <div class="t" id="nowTitle"></div>
-      <div class="meta" id="nowMeta"></div>
-      <a id="nowLink" href="#" target="_blank" rel="noopener">פתח ביוטיוב ↗</a>
-    </div>
-  </section>
+  <div class="controls">
+    <button type="button" class="red" id="red" aria-label="עוד גרינפלד: סרטון אקראי" title="עוד גרינפלד"></button>
+    <button type="button" class="loops" id="loops" aria-pressed="false">עבור ללופים</button>
+  </div>
+
+  <div class="now" id="now" hidden>
+    <div class="t" id="nowTitle"></div>
+    <div class="meta"><span id="nowMeta"></span> · <a id="nowLink" href="#" target="_blank" rel="noopener">פתח ביוטיוב ↗</a></div>
+  </div>
 </main>
 
 <script src="videos.js"></script>
@@ -174,23 +146,24 @@ h1 .on-air { display: inline-block; width: .18em; height: .18em; border-radius: 
   $('stats').innerHTML = '<span><b>' + V.length + '</b> סרטונים</span><span><b>' + V.filter(v => v.l).length +
     '</b> לופים</span><span><b>' + fmt(total) + '</b> שעות</span>';
 
-  // random without repeats until every video has played
-  let bag = [], current = null, failures = 0;
+  // random without repeats until every video in the pool has played; the pool is all videos, or only לופים
+  let loopsOnly = false, bag = [], current = null, failures = 0;
   const bad = new Set();
   function nextRandom() {
     if (!bag.length) {
-      bag = V.map(v => v.id).filter(id => id !== current && !bad.has(id));
+      bag = V.filter(v => !loopsOnly || v.l).map(v => v.id).filter(id => id !== current && !bad.has(id));
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     }
     return bag.pop();
   }
 
-  // YouTube player, inside the TV screen
+  // YouTube player, inside the TV glass
   let player = null, ready = false, pending = null;
   window.onYouTubeIframeAPIReady = function () { ready = true; if (pending) { const p = pending; pending = null; play(p); } };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 
   function play(id) {
+    if (!id) return;
     if (!ready) { pending = id; return; }
     const v = byId.get(id); current = id; bag = bag.filter(x => x !== id);
     $('idle').hidden = true;
@@ -204,11 +177,7 @@ h1 .on-air { display: inline-block; width: .18em; height: .18em; border-radius: 
         playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: e => e.target.playVideo(),
-          onStateChange: e => {
-            if (e.data === YT.PlayerState.ENDED) play(nextRandom());
-            if (e.data === YT.PlayerState.PLAYING) failures = 0;
-            $('lamp').classList.toggle('on', e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
-          },
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) play(nextRandom()); if (e.data === YT.PlayerState.PLAYING) failures = 0; },
           onError: () => { bad.add(current); if (++failures < 5) play(nextRandom()); }
         }
       });
@@ -217,13 +186,12 @@ h1 .on-air { display: inline-block; width: .18em; height: .18em; border-radius: 
     }
   }
 
-  const another = () => play(nextRandom());
-  $('give').addEventListener('click', another);
-  $('red').addEventListener('click', another);
-  $('knob').addEventListener('click', another);
-  $('switch').addEventListener('click', () => {
-    if (!player || !player.getPlayerState) return another();
-    if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo();
+  $('red').addEventListener('click', () => play(nextRandom()));
+  $('loops').addEventListener('click', () => {
+    loopsOnly = !loopsOnly; bag = [];
+    $('loops').setAttribute('aria-pressed', String(loopsOnly));
+    $('loops').textContent = loopsOnly ? 'חזרה לכל הסרטונים' : 'עבור ללופים';
+    play(nextRandom());
   });
 })();
 </script>
